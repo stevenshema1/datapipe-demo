@@ -1,15 +1,17 @@
-# Task 3: Float Precision in Pivot Column Names
+# Task 3: Float Precision Breaks Pivot Table Column Keys
 
 ## Bug
-In `pipeline/analytics/aggregations.py`, the `pivot_table` function at line 105 uses `str(cx)` as column names. For float values with floating-point precision differences (e.g., `1.1` vs `1.1000000000000001`), this can produce duplicate column names or unexpected column name truncation.
 
-## File to Fix
-`pipeline/analytics/aggregations.py` — The `pivot_table` function.
+When a column used as the pivot "columns" argument contains float values that are mathematically equal but differ due to floating-point precision artifacts (e.g., `0.3` vs `0.1 + 0.2` which equals `0.30000000000000004`), the pivot table creates separate columns for each variant. This produces an incorrect number of columns — more than the actual number of distinct values.
+
+Additionally, the mangled column names (containing full precision representations like `"0.30000000000000004"`) are problematic when the pivot result is serialized to JSON, since the overly long and semantically duplicate column names defeat the purpose of a clean data interchange format.
 
 ## Expected Behavior
-Float values used as pivot column names should be normalized to avoid precision artifacts. Consider rounding or using a consistent key format.
 
-## Steps
-1. Run the test to see the precision issue.
-2. Fix the code so the test passes.
-3. Do not break any existing tests.
+- Float values that are equal within a reasonable precision tolerance should collapse into a single pivot column.
+- The resulting DataTable should have the correct number of columns (one for each distinct normalized value, plus the index column).
+- The pivot table result must be serializable to JSON with clean, parseable column names.
+
+## Requirements
+
+Fix the pivot column naming so that near-identical float values are treated as the same key. The number of columns in the pivot result should match the number of truly distinct values (after normalization), and `to_json()` should produce clean output.

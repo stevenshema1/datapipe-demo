@@ -1,15 +1,17 @@
-# Task 1: BOM Encoding Bug
+# Task 1: BOM Encoding Artifact Breaks Downstream Pipeline
 
 ## Bug
-When reading CSV files with a UTF-8 BOM (`\ufeff`) marker, the first column name is not stripped of the BOM prefix. For example, a column named `Name` becomes `\ufeffName` in the DataTable.
 
-## File to Fix
-`pipeline/ingest/csv_reader.py` — The `_parse_csv` function at line 35.
+When `read_csv` parses a CSV file that starts with a UTF-8 BOM (`\ufeff`), the first column name retains the BOM prefix. This means the column is named `\ufeffName` instead of `Name`. Any downstream code that tries to look up the column by its clean name (`"Name"`) will get a `KeyError`.
+
+For example, profiling, analytics, and reporting modules that access the column as `table.get_column("Name")` will fail silently or crash because the actual column key is `"\ufeffName"`.
 
 ## Expected Behavior
-Column names should be stripped of BOM markers so `\ufeffName` becomes `Name`.
 
-## Steps
-1. Run the test: it uses a CSV with a BOM marker and expects the first column to be `Name`.
-2. Fix the code so the test passes.
-3. Do not break any existing tests.
+- Column names in the parsed DataTable must be clean and free of BOM markers.
+- Data values must not be affected by BOM handling.
+- CSV files without a BOM must continue to work correctly.
+
+## Requirements
+
+Fix the code so that when a CSV file starts with a UTF-8 BOM, the first column name is stripped of the BOM prefix. All data rows must remain unchanged, and non-BOM CSVs must parse identically to before.

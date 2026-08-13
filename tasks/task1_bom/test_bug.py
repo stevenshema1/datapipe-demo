@@ -1,25 +1,24 @@
-"""Task 1: BOM Encoding Bug
-
-When a CSV file has a UTF-8 BOM (\ufeff) marker, the first column name
-retains the BOM prefix. This test verifies the fix.
-"""
+"""Task 1: BOM Encoding Artifact Breaks Downstream Pipeline"""
 import io
+import warnings
 
 from pipeline.ingest.csv_reader import read_csv
 
 BOM = "\ufeff"
 
-csv_content = BOM + "Name,Age,City\nAlice,30,NYC\nBob,25,LA\n"
-
 
 def test_bom_column_name_stripped():
+    csv_content = BOM + "Name,Age,City\nAlice,30,NYC\nBob,25,LA\n"
     buf = io.StringIO(csv_content)
     table = read_csv(buf)
-    assert table.columns[0] == "Name", f"Expected 'Name', got '{table.columns[0]}'"
-    assert "\ufeff" not in table.columns[0], "BOM marker not stripped from column name"
+    assert table.columns[0] == "Name", (
+        f"Expected first column to be 'Name', got '{table.columns[0]}'. "
+        "BOM marker was not stripped from the column name."
+    )
 
 
 def test_bom_data_not_affected():
+    csv_content = BOM + "Name,Age,City\nAlice,30,NYC\nBob,25,LA\n"
     buf = io.StringIO(csv_content)
     table = read_csv(buf)
     assert table.get_column("Name") == ["Alice", "Bob"]

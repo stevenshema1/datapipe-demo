@@ -1,15 +1,17 @@
-# Task 4: Schema Drift Detection
+# Task 4: Schema Drift Silently Corrupts Data
 
 ## Bug
-In `pipeline/ingest/csv_reader.py`, when a CSV row has a different number of columns than the header, the `_parse_csv` function silently pads shorter rows with empty strings and truncates longer rows. This means schema drift (e.g., extra columns, missing columns) goes completely undetected.
 
-## File to Fix
-`pipeline/ingest/csv_reader.py` — The `_parse_csv` function around lines 43–48.
+When `read_csv` encounters a row whose number of columns differs from the header row, it silently pads short rows with empty strings and truncates long rows. No warning or error is raised, so data corruption caused by schema drift (e.g., extra fields, missing fields) goes completely undetected.
+
+A CSV file with inconsistent column counts across rows indicates a data quality problem that should be surfaced immediately.
 
 ## Expected Behavior
-When a row has a different column count than expected, a warning should be raised (or a `ValueError` should be raised if strict mode is enabled). At minimum, log the discrepancy.
 
-## Steps
-1. Run the test which provides a CSV with a row that has extra columns.
-2. Fix the code so that column count mismatches are detected and flagged.
-3. Do not break any existing tests.
+- When a row has more columns than the header, a warning should be issued so the caller is aware of the extra data being silently dropped.
+- When a row has fewer columns than the header, a warning should be issued so the caller is aware of missing fields being silently padded.
+- A well-formed CSV with consistent column counts should produce no warnings.
+
+## Requirements
+
+Fix the CSV parsing logic so that mismatched column counts trigger a Python warning via `warnings.warn()`. Normal CSVs must not produce any warnings.

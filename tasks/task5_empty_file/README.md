@@ -1,15 +1,12 @@
-# Task 5: Empty File Handling
+# Task 5: Empty data file crashes downstream pipeline
 
 ## Bug
-When reading an empty CSV file (no data rows, just a header or completely empty), `read_csv` returns an empty `DataTable` without raising any error or warning. The pipeline then continues processing silently, which can cause confusing downstream failures (e.g., null pointer on `None` columns, division by zero in analytics).
-
-## File to Fix
-`pipeline/ingest/csv_reader.py` — The `_parse_csv` function around lines 32–33.
+When `read_csv` receives an empty file or a header-only CSV (no data rows), it silently returns an empty `DataTable` with 0 rows instead of reporting the problem. Downstream modules like profiling (division by zero on zero rows) and analytics (empty `group_by`) then crash with confusing, non-obvious errors that are hard to trace back to the real cause.
 
 ## Expected Behavior
-An empty CSV file should raise a meaningful `ValueError` with a message like "Empty CSV file: no data rows found".
+The pipeline should detect the absence of data rows early and raise a clear `ValueError` with a descriptive message whenever the input CSV contains zero data rows. A completely empty file and a file that has only column headers but no data rows should both be rejected. A normal CSV with at least one data row should continue to work without any change.
 
-## Steps
-1. Run the test which reads an empty CSV and expects an error.
-2. Fix the code so the test passes.
-3. Do not break any existing tests that handle empty data legitimately.
+## Acceptance Criteria
+- An empty file raises `ValueError`
+- A header-only CSV raises `ValueError`
+- A normal CSV with data rows processes successfully

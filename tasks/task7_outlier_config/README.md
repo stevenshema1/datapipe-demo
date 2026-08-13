@@ -1,15 +1,11 @@
-# Task 7: Outlier Config Bug
+# Task 7: Outlier config forces awkward data structure
 
 ## Bug
-In `pipeline/config/pipeline_config.py`, line 106–107, the `remove_outliers` is called with `config.outliers[0]` as the column name and `config.outliers[1]` as the method. But `outliers` is typed as `list[str] | None` and is meant to be a list of column names. Using `config.outliers[1]` as method forces users to structure their config awkwardly (e.g., `outliers: ["column_name", "iqr"]`), and `list[str]` means the method will be a string from the list rather than a proper option.
-
-## File to Fix
-`pipeline/config/pipeline_config.py` — The `run_pipeline_from_config` function, lines 106–107.
+`PipelineConfig` currently has a single `outliers` field typed as `list[str] | None`, but `run_pipeline_from_config` reads `config.outliers[0]` as the column name and `config.outliers[1]` as the detection method. This forces users to encode two semantically different pieces of information into a single flat list (e.g., `["column_name", "iqr"]`), which is confusing, error-prone, and violates the principle of separate concerns. There is no way to specify a method independently of the column list, and if `outliers` contains more than two entries the extras are silently ignored.
 
 ## Expected Behavior
-The outlier configuration should have separate typed fields (e.g., `outlier_columns: list[str]`, `outlier_method: str`) instead of overloading a single list. Or at minimum, the list should be `list[str]` and the method should come from `config.outlier_method`.
+`PipelineConfig` should have dedicated fields: `outlier_columns` for the list of column names to scan for outliers, and `outlier_method` for the detection algorithm. The old `outliers` field should continue to work for backward compatibility (single-column configs). When separate fields are used, every column in `outlier_columns` should be processed for outliers.
 
-## Steps
-1. Run the test which checks that the config properly separates column names from method.
-2. Fix the code so the test passes.
-3. Do not break any existing tests.
+## Acceptance Criteria
+- A config using the new `outlier_columns` and `outlier_method` fields processes outliers correctly
+- Multiple columns in `outlier_columns` are all processed for outlier removal
