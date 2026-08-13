@@ -1,0 +1,23 @@
+[
+  {
+    "order_id": 1001,
+    "customer": {"name": "Alice", "tier": "gold"},
+    "items": [{"sku": "A1", "qty": 2, "price": 25.0}, {"sku": "B2", "qty": 1, "price": 50.0}],
+    "total": 100.0,
+    "date": "2024-01-15"
+  },
+  {
+    "order_id": 1002,
+    "customer": {"name": "Bob", "tier": "silver"},
+    "items": [{"sku": "A1", "qty": 1, "price": 25.0}],
+    "total": 25.0,
+    "date": "2024-02-20"
+  },
+  {
+    "order_id": 1003,
+    "customer": {"name": "Charlie", "tier": "gold"},
+    "items": [{"sku": "C3", "qty": 3, "price": 15.0}],
+    "total": 45.0,
+    "date": "2024-03-10"
+  }
+]

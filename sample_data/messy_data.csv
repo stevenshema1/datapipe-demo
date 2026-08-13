@@ -1,0 +1,11 @@
+id,name,salary,department,start_date
+1,Alice,75000,Engineering,2023-01-15
+2,Bob,82000,Engineering,2022-06-01
+3,Charlie,,Marketing,2023-03-20
+4,Diana,68000,Marketing,2021-11-10
+5,Eve,91000,Engineering,2023-09-05
+6,Frank,54000,Sales,2024-01-01
+7,Grace,77000,Sales,
+8,Hank,63000,Marketing,2023-07-15
+9,Ivy,88000,Engineering,2022-04-22
+10,Jack,72000,Sales,2024-02-28
