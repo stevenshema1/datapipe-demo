@@ -1,22 +1,28 @@
 # Silver Submission Tasks
 
-This directory contains 7 tasks for the Silver submission. Each task has a subtle bug that must be identified and fixed. Each task has its own Dockerfile and test suite.
+Seven tasks covering encoding, statistics, precision, schema drift, edge cases, config logic, and API design. Each task has a subtle bug that an agent must identify and fix. Tests are split into **fail_to_pass** (should fail without fix) and **pass_to_pass** (should always pass).
 
-## Tasks Overview
+## Task Overview
 
-| # | Task | Bug | File to Fix | Test |
-|---|------|-----|-------------|------|
-| 1 | BOM Encoding | BOM marker `\ufeff` not stripped from first column name | `pipeline/ingest/csv_reader.py:35` | `task1_bom/test_bom_bug.py` |
-| 2 | IQR Off-by-One | Quartiles use `n // 4` instead of proper interpolation | `pipeline/clean/cleaners.py:107-108` | `task2_iqr/test_iqr_bug.py` |
-| 3 | Float Precision | `str(cx)` produces unstable pivot column names for floats | `pipeline/analytics/aggregations.py:105` | `task3_precision/test_precision_bug.py` |
-| 4 | Schema Drift | Variable column counts in CSV rows silently padded/truncated | `pipeline/ingest/csv_reader.py:43-48` | `task4_schema_drift/test_schema_drift.py` |
-| 5 | Empty File | Empty CSV returns empty DataTable instead of raising error | `pipeline/ingest/csv_reader.py:32-33` | `task5_empty_file/test_empty_bug.py` |
-| 6 | Fill Nulls | Truthiness check skips null filling when value is `0` or `False` | `pipeline/config/pipeline_config.py:100` | `task6_fill_nulls/test_fill_bug.py` |
-| 7 | Outlier Config | Overloaded list for column name + method in config | `pipeline/config/pipeline_config.py:106-107` | `task7_outlier_config/test_outlier_bug.py` |
+| # | Task | Bug Symptom | Test |
+|---|------|-------------|------|
+| 1 | BOM Encoding | Downstream column lookups fail with `KeyError` when CSV has BOM marker | `task1_bom/test_bug.py` |
+| 2 | IQR Off-by-One | Valid values incorrectly flagged as outliers for certain dataset sizes | `task2_iqr/test_bug.py` |
+| 3 | Float Precision | Pivot table produces duplicate or mangled column names from float keys | `task3_precision/test_bug.py` |
+| 4 | Schema Drift | CSV rows with extra/missing columns silently corrupt data | `task4_schema_drift/test_bug.py` |
+| 5 | Empty File | Downstream pipeline crashes with confusing errors on empty input | `task5_empty_file/test_bug.py` |
+| 6 | Fill Nulls Falsy | Config pipeline silently skips null-filling when value is falsy | `task6_fill_nulls/test_bug.py` |
+| 7 | Outlier Config | Config forces two different config values into a single list | `task7_outlier_config/test_bug.py` |
 
 ## Running a Task
 
 ```bash
 docker build -t task1 -f tasks/task1_bom/Dockerfile .
 docker run task1
+```
+
+## Verifying Locally
+
+```bash
+python -m pytest tasks/task1_bom/ -v
 ```
