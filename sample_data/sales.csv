@@ -1,0 +1,15 @@
+region,product,date,units,price,category
+North,Widget A,2024-01-15,10,9.99,Goods
+South,Widget B,2024-01-16,5,14.99,Goods
+East,Widget A,2024-01-17,,9.99,Goods
+West,Gadget X,2024-02-01,3,24.99,Electronics
+North,Gadget Y,2024-02-15,7,19.99,Electronics
+South,Widget A,2024-03-01,12,9.99,Goods
+East,Gadget X,2024-03-10,2,24.99,Electronics
+West,Widget B,2024-03-15,8,14.99,Goods
+North,Gadget X,2024-04-01,4,24.99,Electronics
+South,Gadget Y,2024-04-05,6,19.99,Electronics
+,Widget B,2024-04-10,9,14.99,Goods
+North,Widget A,2024-05-01,15,9.99,Goods
+East,Widget B,2024-05-15,NA,14.99,Goods
+West,Gadget X,2024-06-01,5,24.99,Electronics

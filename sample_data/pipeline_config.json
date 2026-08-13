@@ -1,0 +1,12 @@
+{
+  "input": "sample_data/sales.csv",
+  "delimiter": ",",
+  "has_header": true,
+  "drop_nulls": [],
+  "group_by": ["region"],
+  "agg": {"sum_units": "sum", "mean_price": "mean"},
+  "output": "sample_data/report.html",
+  "output_format": "html",
+  "report_title": "Sales Report by Region",
+  "show_summary": true
+}

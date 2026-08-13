@@ -1,0 +1,9 @@
+[
+  {"name": "Alice", "department": "Engineering", "salary": 120000, "joined": "2020-03-15", "active": true},
+  {"name": "Bob", "department": "Marketing", "salary": 85000, "joined": "2021-06-01", "active": true},
+  {"name": "Charlie", "department": "Engineering", "joined": "2022-01-10", "active": true},
+  {"name": "Diana", "department": "Sales", "salary": 95000, "joined": "2019-11-20", "active": false},
+  {"name": "Eve", "department": "Marketing", "salary": 78000, "joined": "2023-02-14", "active": true},
+  {"name": "Frank", "department": "Engineering", "salary": 110000, "active": false},
+  {"name": "Grace", "department": "Sales", "salary": 105000, "joined": "2022-07-04", "active": true}
+]
