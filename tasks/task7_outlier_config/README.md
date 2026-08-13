@@ -1,11 +1,13 @@
-# Task 7: Outlier config forces awkward data structure
+# Task 7: Outlier config conflates column selection and method selection
 
 ## Bug
-`PipelineConfig` currently has a single `outliers` field typed as `list[str] | None`, but `run_pipeline_from_config` reads `config.outliers[0]` as the column name and `config.outliers[1]` as the detection method. This forces users to encode two semantically different pieces of information into a single flat list (e.g., `["column_name", "iqr"]`), which is confusing, error-prone, and violates the principle of separate concerns. There is no way to specify a method independently of the column list, and if `outliers` contains more than two entries the extras are silently ignored.
+
+`PipelineConfig` currently encodes both the outlier column name and detection method inside a single flat list (e.g., `["col_name", "iqr"]`). This forces two semantically unrelated pieces of information into one field, making the configuration confusing and error-prone. There is no way to specify a method independently of the column list, and if the list contains more than two entries, extras are silently ignored.
 
 ## Expected Behavior
-`PipelineConfig` should have dedicated fields: `outlier_columns` for the list of column names to scan for outliers, and `outlier_method` for the detection algorithm. The old `outliers` field should continue to work for backward compatibility (single-column configs). When separate fields are used, every column in `outlier_columns` should be processed for outliers.
 
-## Acceptance Criteria
-- A config using the new `outlier_columns` and `outlier_method` fields processes outliers correctly
-- Multiple columns in `outlier_columns` are all processed for outlier removal
+The configuration should allow specifying which columns to scan for outliers and which detection method to use as separate, dedicated concerns. When multiple columns are listed, each should be independently processed for outlier removal.
+
+## Requirements
+
+Refactor `PipelineConfig` so that column selection and method selection are independent. Every listed column must have outliers removed from it. The new fields must be accessible both when constructing `PipelineConfig` programmatically and when loading it from a JSON config file.
